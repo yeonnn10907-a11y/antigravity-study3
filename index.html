@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="당일 기온에 맞는 최적의 옷차림을 추천하여 외출 준비 시간을 단축해 주는 스마트 날씨 매칭 서비스">
+    <title>오늘 뭐 입지? | 기온 기반 옷차림 추천</title>
+    <!-- Google Fonts: Outfit, Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 배경 데코레이션 블러 서클 (Glassmorphism 극대화) -->
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+
+        <header class="app-header">
+            <div class="logo">
+                <i data-lucide="shirt" class="logo-icon"></i>
+                <h1>오늘 뭐 입지?</h1>
+            </div>
+            <p class="subtitle">오늘 날씨에 딱 맞는 외출 룩을 추천해 드려요</p>
+        </header>
+
+        <main class="app-main">
+            <!-- 1. 날씨 정보 표시 섹션 -->
+            <section class="weather-section glass-panel">
+                <div class="panel-header">
+                    <h2 class="section-title"><i data-lucide="cloud-sun"></i> 실시간 날씨</h2>
+                    <div class="weather-mode-badge api-active" id="weatherModeBadge">실시간 API 모드</div>
+                </div>
+
+                <div class="weather-card">
+                    <div class="location-box">
+                        <span id="currentLocation">위치 정보 불러오는 중...</span>
+                        <button id="btnRefreshGPS" class="icon-button" title="현재 위치 날씨 가져오기">
+                            <i data-lucide="locate"></i>
+                        </button>
+                    </div>
+
+                    <div class="weather-primary">
+                        <div class="weather-icon-large" id="weatherIconContainer">
+                            <i data-lucide="sun" class="animate-spin-slow"></i>
+                        </div>
+                        <div class="temp-display">
+                            <span id="currentTemp">22</span><span class="unit">°C</span>
+                        </div>
+                        <div class="weather-status-text" id="weatherStatusText">맑음</div>
+                    </div>
+
+                    <div class="weather-details-grid">
+                        <div class="detail-item">
+                            <span class="label">최고 기온</span>
+                            <span class="value" id="maxTemp">26°C</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">최저 기온</span>
+                            <span class="value" id="minTemp">16°C</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">일교차</span>
+                            <span class="value warning-highlight" id="tempDiff">10°C</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">강수 확률</span>
+                            <span class="value" id="rainPop">20%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 특이조건 경보창 (알림 배너) -->
+                <div class="warning-banner hidden" id="warningBanner">
+                    <i data-lucide="alert-triangle" class="warning-icon"></i>
+                    <div class="warning-content">
+                        <h4 id="warningTitle">일교차 주의 경고</h4>
+                        <p id="warningMessage">최고와 최저 기온 차이가 10°C 이상입니다. 외출 시 입고 벗기 편한 겉옷을 꼭 챙기세요!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 옷차림 추천 섹션 -->
+            <section class="recommendation-section glass-panel">
+                <div class="panel-header">
+                    <h2 class="section-title"><i data-lucide="sparkles"></i> 추천 스타일</h2>
+                    <div class="temp-range-badge" id="tempRangeBadge">17°C ~ 19°C</div>
+                </div>
+
+                <div class="outfit-container">
+                    <div class="style-selector">
+                        <button class="style-tab active" data-style="casual">캐주얼</button>
+                        <button class="style-tab" data-style="formal">포멀 / 오피스</button>
+                        <button class="style-tab" data-style="sporty">스포티</button>
+                    </div>
+
+                    <div class="outfit-grid" id="outfitGrid">
+                        <!-- 아우터 카드 -->
+                        <div class="outfit-card card-outer" id="cardOuter">
+                            <div class="card-icon"><i data-lucide="wind"></i></div>
+                            <div class="card-info">
+                                <span class="card-category">아우터 Outer</span>
+                                <h3 class="card-item-name" id="outerItem">얇은 가디건, 자켓</h3>
+                                <p class="card-desc" id="outerDesc">아침저녁 쌀쌀한 바람을 막아줄 얇은 겉옷을 준비하세요.</p>
+                            </div>
+                        </div>
+
+                        <!-- 상의 카드 -->
+                        <div class="outfit-card card-top">
+                            <div class="card-icon"><i data-lucide="shirt"></i></div>
+                            <div class="card-info">
+                                <span class="card-category">상의 Tops</span>
+                                <h3 class="card-item-name" id="topItem">맨투맨, 셔츠, 긴팔 티</h3>
+                                <p class="card-desc" id="topDesc">적당한 두께감의 상의로 편안함을 유지하세요.</p>
+                            </div>
+                        </div>
+
+                        <!-- 하의 카드 -->
+                        <div class="outfit-card card-bottom">
+                            <div class="card-icon"><i data-lucide="scissors"></i></div>
+                            <div class="card-info">
+                                <span class="card-category">하의 Bottoms</span>
+                                <h3 class="card-item-name" id="bottomItem">슬랙스, 청바지, 면바지</h3>
+                                <p class="card-desc" id="bottomDesc">긴 바지를 입어 다리를 따뜻하게 보호합니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- 악세서리 카드 -->
+                        <div class="outfit-card card-acc" id="cardAcc">
+                            <div class="card-icon"><i data-lucide="umbrella"></i></div>
+                            <div class="card-info">
+                                <span class="card-category">추천 소품 Acc</span>
+                                <h3 class="card-item-name" id="accItem">접이식 우산</h3>
+                                <p class="card-desc" id="accDesc">오후에 비 소식이 있으니 우산을 꼭 챙기세요!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 시뮬레이터 & 설정 섹션 (사이드 바 역할) -->
+            <section class="control-section glass-panel">
+                <h2 class="section-title"><i data-lucide="sliders"></i> 컨트롤 센터</h2>
+                
+                <!-- 모드 토글 스위치 -->
+                <div class="toggle-container">
+                    <span class="toggle-label">작동 모드</span>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="modeToggle">
+                        <label for="modeToggle" class="switch-label">
+                            <span class="switch-inner"></span>
+                            <span class="switch-button"></span>
+                        </label>
+                    </div>
+                    <span class="toggle-status" id="toggleStatus">실시간 API</span>
+                </div>
+
+                <!-- 시뮬레이터 조절 패널 -->
+                <div class="control-panel hidden" id="simulatorPanel">
+                    <div class="control-group">
+                        <div class="control-label-row">
+                            <label for="sliderTemp">현재 기온 설정</label>
+                            <span class="control-value" id="sliderTempVal">22°C</span>
+                        </div>
+                        <input type="range" id="sliderTemp" min="-15" max="40" value="22" class="custom-slider">
+                    </div>
+
+                    <div class="control-group-row">
+                        <div class="control-group half-width">
+                            <label for="inputMinTemp">최저 기온 (°C)</label>
+                            <input type="number" id="inputMinTemp" value="16" min="-20" max="35">
+                        </div>
+                        <div class="control-group half-width">
+                            <label for="inputMaxTemp">최고 기온 (°C)</label>
+                            <input type="number" id="inputMaxTemp" value="26" min="-15" max="45">
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="selectWeather">날씨 상태</label>
+                        <select id="selectWeather" class="custom-select">
+                            <option value="clear">맑음 (Clear)</option>
+                            <option value="clouds">흐림 (Clouds)</option>
+                            <option value="rain">비 (Rain)</option>
+                            <option value="snow">눈 (Snow)</option>
+                            <option value="windy">강풍 (Windy)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 실제 API 설정 패널 -->
+                <div class="control-panel" id="apiPanel">
+                    <p class="api-notice">OpenWeatherMap API 키를 입력하면 거주하시는 지역의 실시간 날씨 데이터로 매칭됩니다.</p>
+                    <div class="control-group">
+                        <label for="inputApiKey">OpenWeatherMap API Key</label>
+                        <div class="input-with-button">
+                            <input type="password" id="inputApiKey" placeholder="API Key 입력 (비어있으면 모의 데이터 작동)">
+                            <button id="btnSaveApiKey" class="primary-button">저장</button>
+                        </div>
+                    </div>
+                    <div class="api-status-box">
+                        <span class="api-dot red" id="apiStatusDot"></span>
+                        <span class="api-status-text" id="apiStatusText">API 키 미등록 (Mock 날씨 제공)</span>
+                    </div>
+                    <button id="btnSearchCity" class="secondary-button w-full mt-2">
+                        <i data-lucide="search"></i> 다른 도시 검색하기
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>© 2026 기온 기반 옷차림 추천 프로그램. SW 프로그래밍 기초 과제 제출용.</p>
+            <p>Made with <i data-lucide="heart" class="heart-icon"></i> by Antigravity Assistant</p>
+        </footer>
+    </div>
+
+    <!-- 도시 검색 모달 -->
+    <div class="modal hidden" id="cityModal">
+        <div class="modal-content glass-panel animate-scale-in">
+            <div class="modal-header">
+                <h3>도시 날씨 검색</h3>
+                <button class="icon-button" id="btnCloseModal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">영문 도시명 또는 한글 도시명을 입력해 주세요. (예: Seoul, Busan, Tokyo 등)</p>
+                <div class="search-box">
+                    <input type="text" id="inputCityName" placeholder="예: Seoul">
+                    <button id="btnExecuteSearch" class="primary-button">검색</button>
+                </div>
+                <div class="search-result-box hidden" id="searchResultBox">
+                    <p class="result-city" id="resultCityName">Seoul, KR</p>
+                    <p class="result-temp" id="resultTemp">22°C (맑음)</p>
+                    <button id="btnApplyCity" class="primary-button w-full mt-3">이 도시 날씨 적용하기</button>
+                </div>
+                <div class="search-error-box hidden" id="searchErrorBox">
+                    <p class="error-msg">도시를 찾을 수 없습니다. API 키와 영문명을 확인해 주세요.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.jsfile"></script>
+</body>
+</html>
